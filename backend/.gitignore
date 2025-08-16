@@ -1,0 +1,62 @@
+node_modules
+# Keep environment variables out of version control
+.env
+
+/generated/prisma
+# === Python général ===
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# === Environnements virtuels ===
+venv/
+.env/
+.venv/
+env/
+ENV/
+
+# === Config / secrets ===
+*.env
+*.ini
+*.cfg
+*.yaml
+*.yml
+*.toml
+
+# === IDE / éditeurs ===
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# === Logs & cache ===
+*.log
+*.pot
+*.pyc
+*.pyo
+*.pyd
+*.db
+.cache/
+.mypy_cache/
+pytest_cache/
+
+# === Build / distribution ===
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+
+# === Docker ===
+*.pid
+*.seed
+*.pid.lock
+docker-compose.override.yml
+
+# === Tests ===
+.coverage
+.tox/
+.nox/
+htmlcov/
