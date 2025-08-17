@@ -1,3 +1,22 @@
+# Composants développés
+
+## Navbar
+- Barre de navigation fixe en haut de page
+- Logo cliquable qui recharge la page (retour à l'accueil)
+- Boutons de menu qui scrollent en douceur vers les sections correspondantes (Accueil, Modules, Fonctionnalités, etc.)
+- Responsive et design moderne
+
+## CarouselSection
+- Section d'accroche en haut de la page
+- Fond avec l'image personnalisée `Banniere.png` (cover, centré)
+- Texte et boutons alignés à gauche, structure adaptée pour une lecture claire
+- Boutons d'action stylés
+
+## ModulesSection
+- Présentation des modules principaux sous forme de cartes
+- Icônes adaptées à chaque module (commandes, paiements, livraisons, stock, rapports, notifications)
+- Design responsive et moderne
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
