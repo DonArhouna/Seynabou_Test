@@ -56,7 +56,7 @@ const ModulesSection: React.FC = () => {
         {modules.map((mod, index) => (
           <div
             key={index}
-            className="bg-white shadow-lg rounded-xl p-8 flex flex-col items-center hover:shadow-xl transition-shadow"
+            className="bg-white shadow-lg rounded-xl p-8 flex flex-col items-center hover:shadow-xl transition-shadow hover:bg-blue-100 hover:border-blue-300 hover:border"
           >
             <div className="bg-gray-100 p-4 rounded-full shadow-md mb-4">
               {mod.icon}
