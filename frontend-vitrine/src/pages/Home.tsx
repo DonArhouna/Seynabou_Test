@@ -3,6 +3,7 @@ import CarouselSection from "../components/sections/CarouselSection";
 import ModulesSection from "../components/sections/ModulesSection";
 import FeaturesSection from "../components/sections/FeaturesSection";
 import PricingSection from "../components/sections/PricingSection";
+import HeroSection from "../components/sections/HeroSection";
 
 
 export default function Home() {
@@ -20,6 +21,9 @@ export default function Home() {
       </div>
       <div id="pricing">
         <PricingSection />
+      </div>
+      <div>
+        <HeroSection />
       </div>
     </div>
   );
