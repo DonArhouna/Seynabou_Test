@@ -54,15 +54,16 @@ const PricingSection = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-end">
           {plans.map((plan, index) => (
             <div
               key={index}
-              className={`rounded-2xl shadow-lg p-8 flex flex-col h-full ${
+              className={`rounded-2xl shadow-lg p-10 flex flex-col h-full transition-all duration-300 ${
                 plan.highlight
-                  ? 'bg-[#36A9CE] text-white'
-                  : 'bg-white text-gray-900'
+                  ? 'bg-[#36A9CE] text-white scale-110 min-h-[540px] z-10'
+                  : 'bg-white text-gray-900 min-h-[400px]'
               }`}
+              style={plan.highlight ? { boxShadow: '0 12px 40px 0 #36A9CE33' } : {}}
             >
               <div className="flex items-center mb-6">
                

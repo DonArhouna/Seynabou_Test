@@ -53,13 +53,14 @@ const FeaturesSection = () => {
           {features.map((feature, index) => (
             <div
               key={index}
-              className="bg-gradient-to-br from-gray-50 to-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow border border-gray-100"
+              className="rounded-xl shadow-md p-6 border border-gray-100 transition-all duration-300 transform hover:scale-105 hover:shadow-blue-700/30 hover:ring-2 hover:ring-blue-700/40 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:shadow-xl bg-white"
+              tabIndex={0}
             >
-              <div className="mb-4">
+              <div className="mb-4 flex justify-center items-center">
                 <img
                   src={feature.iconSrc}
                   alt={feature.title}
-                  className="w-[70px] h-[70px] rounded-[100px]"
+                  className="w-[90px] h-[90px] rounded-full"
                 />
               </div>
               <h3 className="text-xl font-bold text-gray-800 mb-2">{feature.title}</h3>
