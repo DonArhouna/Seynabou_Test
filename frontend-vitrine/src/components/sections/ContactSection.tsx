@@ -1,48 +1,68 @@
 // src/components/ContactSection.tsx
-import React, { useState } from 'react';
-import { Mail, Phone, MapPin, Facebook, Twitter, Instagram } from 'lucide-react';
+import React, { useState } from "react";
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Facebook,
+  Twitter,
+  Instagram,
+} from "lucide-react";
 // <-- import de l'image
-import contactBg from '../../assets/Conctact.png'
+import contactBg from "../../assets/Conctact.png";
 const ContactSection: React.FC = () => {
   const [formData, setFormData] = useState({
-    nom: '',
-    email: '',
-    message: ''
+    nom: "",
+    email: "",
+    message: "",
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
   };
 
   const handleSubmit = () => {
-    console.log('Données du formulaire:', formData);
-    alert('Demande envoyée avec succès!');
-    setFormData({ nom: '', email: '', message: '' });
+    console.log("Données du formulaire:", formData);
+    alert("Demande envoyée avec succès!");
+    setFormData({ nom: "", email: "", message: "" });
   };
 
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8 pb-36">
       <h2 className="text-3xl font-bold text-center text-gray-900 mb-2">
-  Contact
-</h2>
-<p className="text-xl text-center text-gray-900 mb-12">
- Remplissez le formulaire ou contactez<br /> nous directement pour en savoir plus
-</p>
+        Contact
+      </h2>
+      <p className="text-xl text-center text-gray-900 mb-12">
+        Remplissez le formulaire ou contactez
+        <br /> nous directement pour en savoir plus
+      </p>
 
-      <div className="max-w-5xl mx-auto"> {/* largeur réduite */}
+      <div className="max-w-5xl mx-auto">
+        {" "}
+        {/* largeur réduite */}
         <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6"> {/* espace entre colonnes */}
-
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {" "}
+            {/* espace entre colonnes */}
             {/* Section Formulaire */}
             <div className="p-8 lg:p-12">
-              <h2 className="text-2xl font-bold text-gray-900 mb-8">Envoyer une demande</h2>
-              
+              <h2 className="text-2xl font-bold text-gray-900 mb-8">
+                Envoyer une demande
+              </h2>
+
               <div className="space-y-6">
                 <div>
-                  <label htmlFor="nom" className="block text-sm font-medium text-gray-700 mb-2">Nom complet</label>
+                  <label
+                    htmlFor="nom"
+                    className="block text-sm font-medium text-gray-700 mb-2 text-left"
+                  >
+                    Nom complet
+                  </label>
                   <input
                     type="text"
                     id="nom"
@@ -50,27 +70,39 @@ const ContactSection: React.FC = () => {
                     value={formData.nom}
                     onChange={handleChange}
                     placeholder="Entrez votre nom complet"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#389EBF] focus:border-[#389EBF] outline-none transition-colors"
                     required
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">Adresse - email</label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="Entrez votre adresse email"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
-                    required
-                  />
+                  <div className="w-full">
+                    <label
+                      htmlFor="email"
+                      className="block text-sm font-medium text-gray-700 mb-2 text-left"
+                    >
+                      Adresse - email
+                    </label>
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      placeholder="Entrez votre adresse email"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#389EBF] focus:border-[#389EBF] outline-none transition-colors"
+                      required
+                    />
+                  </div>
                 </div>
 
                 <div>
-                  <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">Message</label>
+                  <label
+                    htmlFor="message"
+                    className="block text-sm font-medium text-gray-700 mb-2 text-left"
+                  >
+                    Message
+                  </label>
                   <textarea
                     id="message"
                     name="message"
@@ -78,7 +110,7 @@ const ContactSection: React.FC = () => {
                     onChange={handleChange}
                     placeholder="Écrire votre message"
                     rows={6}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors resize-none"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#389EBF] focus:border-[#389EBF] outline-none transition-colors resize-none"
                     required
                   ></textarea>
                 </div>
@@ -86,13 +118,12 @@ const ContactSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleSubmit}
-                  className="w-full bg-blue-400 hover:bg-blue-500 text-white font-medium py-3 px-6 rounded-lg transition-colors duration-200 transform hover:scale-105"
+                  className="w-full bg-[#389EBF] hover:bg-[#389EBF] text-white font-medium py-3 px-6 rounded-lg transition-colors duration-200 transform hover:scale-105"
                 >
                   Envoyer ma demande
                 </button>
               </div>
             </div>
-
             {/* Section Informations de contact */}
             <div
               className="p-8 lg:p-12 text-white relative overflow-hidden rounded-r-lg bg-cover bg-center"
@@ -142,7 +173,6 @@ const ContactSection: React.FC = () => {
                 </div>
               </div>
             </div>
-
           </div>
         </div>
       </div>
