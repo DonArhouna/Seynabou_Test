@@ -1,11 +1,13 @@
 # backend/database.py
-from prisma import Prisma
+# from prisma import Prisma
 from prisma.engine.errors import EngineConnectionError
 import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from typing import AsyncGenerator
-
+from prisma import config, Prisma
+config.enable_experimental_decimal = True
+db = Prisma()
 logger = logging.getLogger(__name__)
 
 class Database:

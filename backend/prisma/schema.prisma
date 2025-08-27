@@ -1,7 +1,13 @@
 // prisma/schema.prisma
+// generator client {
+//   provider = "prisma-client-js"
+// }
+
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client-py"
+  enable_experimental_decimal = true
 }
+
 
 datasource db {
   provider  = "postgresql"

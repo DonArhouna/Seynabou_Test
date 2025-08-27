@@ -1,6 +1,6 @@
 # backend/main.py
 from fastapi import FastAPI, Depends, HTTPException
-from backend.database import lifespan, get_database, get_prisma
+from app.database import Database, lifespan, get_database, get_prisma
 from prisma import Prisma
 import logging
 
