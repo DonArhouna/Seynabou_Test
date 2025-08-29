@@ -1,5 +1,6 @@
 # backend/main.py
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.exceptions import ResponseValidationError
 from app.database import Database, lifespan, get_database, get_prisma
 from prisma import Prisma
 import logging
@@ -7,10 +8,11 @@ import logging
 
 from app.core.middlewares import LoggingMiddleware
 from app.core.exceptions import (
+    CustomException,
     custom_exception_handler,
     http_exception_handler,
     generic_exception_handler,
-    CustomException
+    response_validation_exception_handler,
 )
 from app.database import Database, lifespan, get_database, get_prisma
 from app.modules.demande_abonnement import router as demande_router
@@ -33,8 +35,9 @@ app.add_middleware(LoggingMiddleware)
 
 # Gestion globale des exceptions
 app.add_exception_handler(CustomException, custom_exception_handler)
-app.add_exception_handler(Exception, generic_exception_handler)
 app.add_exception_handler(HTTPException, http_exception_handler)
+app.add_exception_handler(ResponseValidationError, response_validation_exception_handler)
+app.add_exception_handler(Exception, generic_exception_handler)
 
 # Routes
 app.include_router(demande_router.router, prefix="/demandes", tags=["Demande Abonnement"])
