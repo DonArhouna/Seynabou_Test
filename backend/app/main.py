@@ -1,9 +1,22 @@
 # backend/main.py
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.exceptions import ResponseValidationError
 from app.database import Database, lifespan, get_database, get_prisma
 from prisma import Prisma
 import logging
 
+
+from app.core.middlewares import LoggingMiddleware
+from app.core.exceptions import (
+    CustomException,
+    custom_exception_handler,
+    http_exception_handler,
+    generic_exception_handler,
+    response_validation_exception_handler,
+)
+from app.database import Database, lifespan, get_database, get_prisma
+from app.modules.demande_abonnement import router as demande_router
+from app.modules.reference import router as reference_router
 # Configuration du logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -15,6 +28,20 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+
+
+# Middleware
+app.add_middleware(LoggingMiddleware)
+
+# Gestion globale des exceptions
+app.add_exception_handler(CustomException, custom_exception_handler)
+app.add_exception_handler(HTTPException, http_exception_handler)
+app.add_exception_handler(ResponseValidationError, response_validation_exception_handler)
+app.add_exception_handler(Exception, generic_exception_handler)
+
+# Routes
+app.include_router(demande_router.router, prefix="/demandes", tags=["Demande Abonnement"])
+app.include_router(reference_router.router, prefix="/references", tags=["Références"])
 @app.get("/")
 async def root():
     return {"message": "Bienvenue sur l'API Paps", "status": "online"}
