@@ -13,7 +13,7 @@ class SecteurActiviteResponse(BaseModel):
     description: str | None
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 
 # --- TypeAbonnement ---
@@ -35,7 +35,7 @@ class TypeAbonnementResponse(BaseModel):
     prixAnnuel: float | None
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 # --- CanalVente ---
 class CanauxVente(str, Enum):
@@ -56,4 +56,4 @@ class CanalVenteResponse(BaseModel):
     demandeAbonnementId: str
 
     class Config:
-        orm_mode = True
+        from_attributes = True

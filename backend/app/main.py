@@ -15,8 +15,14 @@ from app.core.exceptions import (
     response_validation_exception_handler,
 )
 from app.database import Database, lifespan, get_database, get_prisma
+# Import des routers des modules
 from app.modules.demande_abonnement import router as demande_router
 from app.modules.reference import router as reference_router
+from app.modules.clients import router as clients_router
+from app.modules.orders import router as orders_router
+#from app.modules.products import router as products_router
+from app.modules.shops import router as shops_router
+#from app.modules.messaging import router as messaging_router
 # Configuration du logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -40,8 +46,13 @@ app.add_exception_handler(ResponseValidationError, response_validation_exception
 app.add_exception_handler(Exception, generic_exception_handler)
 
 # Routes
+
+# Inclusion des routers dans l'app FastAPI
 app.include_router(demande_router.router, prefix="/demandes", tags=["Demande Abonnement"])
 app.include_router(reference_router.router, prefix="/references", tags=["Références"])
+app.include_router(clients_router.router, prefix="/clients", tags=["Clients"])
+app.include_router(orders_router.router, prefix="/orders", tags=["Commandes"])
+app.include_router(shops_router.router, prefix="/shops", tags=["Shops"])
 @app.get("/")
 async def root():
     return {"message": "Bienvenue sur l'API Paps", "status": "online"}

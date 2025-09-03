@@ -5,6 +5,7 @@ models.py - Définitions des modèles liés aux commandes.
 from enum import Enum
 from datetime import datetime
 from pydantic import BaseModel
+from typing import List
 
 
 class StatutCommande(str, Enum):
@@ -12,6 +13,20 @@ class StatutCommande(str, Enum):
     EN_COURS = "EN_COURS"
     LIVREE = "LIVREE"
     ANNULEE = "ANNULEE"
+
+
+class LigneCommande(BaseModel):
+    """
+    Représentation d'une ligne de commande.
+    """
+    id: str
+    commande_id: str
+    produit_id: str
+    quantite: int
+    prix_unitaire: float
+
+    class Config:
+        from_attributes = True
 
 
 class Commande(BaseModel):
@@ -27,3 +42,7 @@ class Commande(BaseModel):
     total: float
     date_creation: datetime
     commentaire: str | None = None
+    lignes: List[LigneCommande] = []
+
+    class Config:
+        from_attributes = True
