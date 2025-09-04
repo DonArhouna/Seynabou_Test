@@ -160,7 +160,7 @@ export default function Demande() {
               className="w-full border rounded px-3 py-2 mb-4"
             >
               <option value="EN_ATTENTE">EN_ATTENTE</option>
-              <option value="VALIDEE">VALIDEE</option>
+              <option value="APPROUVEE">VALIDEE</option>
               <option value="REJETEE">REJETEE</option>
             </select>
             <div className="flex justify-end gap-2">
