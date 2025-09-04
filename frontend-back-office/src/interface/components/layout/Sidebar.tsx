@@ -376,7 +376,7 @@ const Sidebar: React.FC = () => {
                 {isOpen && openMenus[item.name] && (
                   <div className="ml-6 mt-1 space-y-1">
                     {item.sub.map((subItem) => (
-                      <Link
+                      <Link  style={{ color: "white" }}
                         key={subItem.name}
                         to={subItem.path}
                         className={`block px-3 py-1 text-sm rounded-md ${
