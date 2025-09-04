@@ -451,7 +451,7 @@ model SuiviLivraison {
 model DemandeAbonnement {
   id                   String        @id @default(cuid())
   dateSoumission       DateTime      @default(now()) @map("date_soumission")
-  statut               StatutDemande
+  statut               StatutDemande @default(EN_ATTENTE) 
   nomResponsable       String        @map("nom_responsable")
   email                String
   telephone            String

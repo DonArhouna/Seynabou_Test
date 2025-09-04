@@ -6,10 +6,31 @@ from app.core.responses import success_response
 
 async def create_demande(prisma: Prisma, data: DemandeAbonnementCreate):
     try:
-        demande = await prisma.demandeabonnement.create(data=data.dict())
+        canaux = data.canauxVente or []
+        demande_data = data.dict(exclude={"canauxVente"}, exclude_unset=True)
+
+        demande = await prisma.demandeabonnement.create(
+            data={
+                **demande_data,
+                "statut": "EN_ATTENTE",
+                "accepteCGU": True  
+            }
+        )
+
+        if canaux:
+            for canal in canaux:
+                await prisma.canalvente.create(
+                    data={
+                        "canal": canal,
+                        "demandeAbonnementId": demande.id
+                    }
+                )
+
         return success_response(demande, message="Demande créée avec succès")
+
     except Exception as e:
         raise CustomException(f"Erreur lors de la création de la demande : {str(e)}")
+
 
 
 async def get_demandes(prisma: Prisma):
