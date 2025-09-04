@@ -10,14 +10,12 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar }) => {
     <header className="flex justify-between items-center bg-white border-b px-6 py-3 shadow-sm">
       {/* Bouton menu mobile + recherche */}
       <div className="flex items-center gap-2">
-        {toggleSidebar && (
-          <button
-            onClick={toggleSidebar}
-            className="md:hidden p-1 hover:bg-gray-200 rounded"
-          >
-            <Menu size={20} />
-          </button>
-        )}
+        <button
+          onClick={toggleSidebar}
+          className="md:block p-1 hover:bg-gray-200 rounded"
+        >
+          <Menu size={20} />
+        </button>
         <Search size={18} className="text-gray-500" />
         <input
           type="text"
