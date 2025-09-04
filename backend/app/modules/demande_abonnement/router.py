@@ -26,6 +26,6 @@ async def get_demande(demande_id: str, prisma: Prisma = Depends(get_prisma)):
     return await service.get_demande_by_id(prisma, demande_id)
 
 
-@router.put("/{demande_id}", response_model=ApiResponse[schemas.DemandeAbonnementResponse])
+@router.patch("/{demande_id}", response_model=ApiResponse[schemas.DemandeAbonnementResponse])
 async def update_statut(demande_id: str, statut: str, prisma: Prisma = Depends(get_prisma)):
     return await service.update_statut(prisma, demande_id, statut)

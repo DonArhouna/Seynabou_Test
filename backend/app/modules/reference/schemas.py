@@ -1,6 +1,7 @@
 # app/modules/reference/schemas.py
 from pydantic import BaseModel
 from enum import Enum
+from typing import Optional
 
 # --- SecteurActivite ---
 class SecteurActiviteCreate(BaseModel):
@@ -48,7 +49,7 @@ class CanauxVente(str, Enum):
 
 class CanalVenteCreate(BaseModel):
     canal: CanauxVente
-    demandeAbonnementId: str
+    demandeAbonnementId: Optional[str] = None
 
 class CanalVenteResponse(BaseModel):
     id: str

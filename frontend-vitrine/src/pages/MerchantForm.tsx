@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import InputField from "../components/ui/input/InputField";
 import Button from "../components/ui/button/Button";
 import Navbar from "../components/Navbare/Navbar";
@@ -6,9 +6,17 @@ import DocumentIcon from "../assets/icons/f7_doc-person-fill.svg";
 import SelectField from "../components/ui/select/SelectField";
 import TextAreaField from "../components/ui/textArea/TextAreaField";
 import InfoSection from "../components/sections/InfoSection";
+import WhatsAppHelp from "../components/sections/WhatsAppHelp";
+import type { Secteur } from "../models/secteur";
+import { getSecteurs } from "../services/secteurService";
+import { getTypeAbonnements } from "../services/typeAbonnementService";
+import type { TypeAbonnement } from "../models/typeAbonnement";
 
 const MerchantForm: React.FC = () => {
   const [step, setStep] = useState(1);
+  const [secteurs, setSecteurs] = useState<Secteur[]>([]);
+  const [typeAbonne, setTypeAbonn] = useState<TypeAbonnement[]>([]);
+  const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState({
     // Étape 1
     fullName: "",
@@ -24,6 +32,40 @@ const MerchantForm: React.FC = () => {
     subscriptionType: "",
     termsAccepted: false,
   });
+
+useEffect(() => {
+  const fetchSecteurs = async () => {
+    try {
+      const secteursData = await getSecteurs();
+      console.log("Options pour le Select :", secteursData); 
+      setSecteurs(secteursData);
+    } catch (err) {
+      console.error("Erreur récupération secteurs :", err);
+      setSecteurs([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+  fetchSecteurs();
+}, []);
+
+useEffect(() => {
+  const fetchTypeAbonnements = async () => {
+    try {
+      const typeAbonnData = await getTypeAbonnements();
+      console.log("Options pour le Select :", typeAbonnData); 
+      setTypeAbonn(typeAbonnData);
+    } catch (err) {
+      console.error("Erreur récupération secteurs :", err);
+      setTypeAbonn([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+  fetchTypeAbonnements();
+}, []);
+
+
 
   // 🔹 Handle input changes
   const handleChange = (
@@ -84,8 +126,16 @@ const MerchantForm: React.FC = () => {
           </figure>
         </div>
       </section>
+      <section>
+        <div className="max-w-4xl mx-auto mt-10">
+          <WhatsAppHelp
+            phoneNumber="221773967459"
+            message="Bonjour, j'ai besoin d'aide pour remplir le formulaire de demande commerçant."
+          />
+        </div>
+      </section>
 
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="w-[1044px] bg-white shadow-md rounded-[10px] p-8">
           {/* === Étape 1 : Infos personnelles === */}
           {step === 1 && (
@@ -175,22 +225,21 @@ const MerchantForm: React.FC = () => {
                   onChange={handleChange}
                   placeholder="Entrer la localisation"
                 />
-
-                <div>
-                  <SelectField
-                    label="Secteur d’activité"
-                    name="sector"
-                    value={formData.sector}
-                    onChange={handleChange}
-                    required
-                    options={[
-                      { value: "mode", label: "Mode" },
-                      { value: "alimentation", label: "Alimentation" },
-                      { value: "electronique", label: "Électronique" },
-                      { value: "autres", label: "Autres" },
-                    ]}
-                  />
-                </div>
+                <SelectField
+                  label="Secteur d’activité"
+                  name="sector"
+                  value={formData.sector}
+                  onChange={handleChange}
+                  required
+                  options={
+                    loading
+                      ? [{ value: "", label: "Chargement..." }]
+                      : secteurs.map((s) => ({
+                          value: String(s.id ?? ""),
+                          label: s.nom ?? "Sans nom",
+                        }))
+                  }
+                />
 
                 <div className="col-span-2">
                   <TextAreaField
@@ -239,10 +288,14 @@ const MerchantForm: React.FC = () => {
                     value={formData.subscriptionType}
                     onChange={handleChange}
                     required
-                    options={[
-                      { value: "gratuit", label: "Gratuit" },
-                      { value: "premium", label: "Premium" },
-                    ]}
+                      options={
+                    loading
+                      ? [{ value: "", label: "Chargement..." }]
+                      : typeAbonne.map((s) => ({
+                          value: String(s.id ?? ""),
+                          label: s.nom ?? "Sans nom",
+                        }))
+                  }
                   />
                 </div>
 
@@ -275,7 +328,7 @@ const MerchantForm: React.FC = () => {
                   />
                 </div>
               </form>
-               <InfoSection />
+              <InfoSection />
             </>
           )}
         </div>
