@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import InputField from "../components/ui/input/InputField";
 import Button from "../components/ui/button/Button";
-import Navbar from "../components/Navbare/Navbar";
 import DocumentIcon from "../assets/icons/f7_doc-person-fill.svg";
 import SelectField from "../components/ui/select/SelectField";
 import TextAreaField from "../components/ui/textArea/TextAreaField";
@@ -109,8 +108,6 @@ useEffect(() => {
 
   return (
     <>
-      <Navbar />
-
       <section className="relative isolate overflow-hidden bg-[#389EBF] px-6 py-24 sm:py-40 lg:px-8">
         <div className="absolute inset-y-0 -z-10 mr-16 w-[200%] bg-[#389EBF] shadow-xl  sm:mr-28 lg:mr-0 xl:mr-16 xl:origin-center"></div>
         <div className="mx-auto max-w-2xl lg:max-w-4xl">
@@ -135,7 +132,7 @@ useEffect(() => {
         </div>
       </section>
 
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-32 flex items-center justify-center bg-gray-50">
         <div className="w-[1044px] bg-white shadow-md rounded-[10px] p-8">
           {/* === Étape 1 : Infos personnelles === */}
           {step === 1 && (

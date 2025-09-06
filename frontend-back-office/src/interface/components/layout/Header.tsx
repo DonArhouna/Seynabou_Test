@@ -12,7 +12,7 @@ const Header: React.FC<HeaderProps> = ({ toggleSidebar }) => {
       <div className="flex items-center gap-2">
         <button
           onClick={toggleSidebar}
-          className="md:block p-1 hover:bg-gray-200 rounded"
+          className="md:block p-1 hover:bg-[#389EBF]  rounded"
         >
           <Menu size={20} />
         </button>

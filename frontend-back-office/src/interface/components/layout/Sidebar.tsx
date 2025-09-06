@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom";
 import {
   ChevronDown,
   ChevronRight,
-  Menu,
   MessageCircleCode,
 } from "lucide-react";
 import logoPaps from "../../../assets/logo_paps.png";
