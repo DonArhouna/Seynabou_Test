@@ -4,37 +4,37 @@ import { FaClipboardList, FaMoneyCheckAlt, FaTruck, FaWarehouse, FaChartBar, FaB
 const ModulesSection: React.FC = () => {
   const modules = [
     {
-      icon: <FaClipboardList className="text-blue-600 text-3xl" />,
+  icon: <FaClipboardList className="text-[#36A9CE] text-3xl" />,
       title: "Gestion des commandes",
       description:
         "Lorem ipsum dolor sit amet consectetur. Diam id ac donec nibh dolor condimentum sit quis. Tincidunt condimentum at et.",
     },
     {
-      icon: <FaMoneyCheckAlt className="text-blue-600 text-3xl" />,
+  icon: <FaMoneyCheckAlt className="text-[#36A9CE] text-3xl" />,
       title: "Suivi des paiements",
       description:
         "Lorem ipsum dolor sit amet consectetur. Diam id ac donec nibh dolor condimentum sit quis. Tincidunt condimentum at et.",
     },
     {
-      icon: <FaTruck className="text-blue-600 text-3xl" />,
+  icon: <FaTruck className="text-[#36A9CE] text-3xl" />,
       title: "Suivi des livraisons",
       description:
         "Lorem ipsum dolor sit amet consectetur. Diam id ac donec nibh dolor condimentum sit quis. Tincidunt condimentum at et.",
     },
     {
-      icon: <FaWarehouse className="text-blue-600 text-3xl" />,
+  icon: <FaWarehouse className="text-[#36A9CE] text-3xl" />,
       title: "Gestion du stock",
       description:
         "Lorem ipsum dolor sit amet consectetur. Diam id ac donec nibh dolor condimentum sit quis. Tincidunt condimentum at et.",
     },
     {
-      icon: <FaChartBar className="text-blue-600 text-3xl" />,
+  icon: <FaChartBar className="text-[#36A9CE] text-3xl" />,
       title: "Rapports et statistiques",
       description:
         "Lorem ipsum dolor sit amet consectetur. Diam id ac donec nibh dolor condimentum sit quis. Tincidunt condimentum at et.",
     },
     {
-      icon: <FaBell className="text-blue-600 text-3xl" />,
+  icon: <FaBell className="text-[#36A9CE] text-3xl" />,
       title: "Notifications automatiques clients",
       description:
         "Lorem ipsum dolor sit amet consectetur. Diam id ac donec nibh dolor condimentum sit quis. Tincidunt condimentum at et.",
@@ -56,7 +56,11 @@ const ModulesSection: React.FC = () => {
         {modules.map((mod, index) => (
           <div
             key={index}
-            className="bg-white shadow-lg rounded-xl p-8 flex flex-col items-center hover:shadow-xl transition-shadow"
+            tabIndex={0}
+            className="cursor-pointer bg-white rounded-2xl p-8 flex flex-col items-center text-center
+                       transition-transform duration-400 ease-in-out hover:scale-105 shadow-md
+                       hover:shadow-blue-700/30 hover:ring-2 hover:ring-blue-700/40
+                       focus:outline-none focus:ring-2 focus:ring-blue-400 focus:shadow-xl"
           >
             <div className="bg-gray-100 p-4 rounded-full shadow-md mb-4">
               {mod.icon}
