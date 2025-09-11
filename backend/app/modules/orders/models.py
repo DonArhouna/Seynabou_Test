@@ -29,6 +29,13 @@ class LigneCommande(BaseModel):
         from_attributes = True
 
 
+class Livreur(BaseModel):
+    nom: str
+
+    class Config:
+        from_attributes = True
+
+
 class Commande(BaseModel):
     """
     Représentation d'une commande (côté métier, pas DB).
@@ -43,6 +50,7 @@ class Commande(BaseModel):
     date_creation: datetime
     commentaire: str | None = None
     lignes: List[LigneCommande] = []
+    livreur: Livreur | None = None
 
     class Config:
         from_attributes = True

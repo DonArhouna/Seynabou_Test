@@ -1,9 +1,13 @@
 # backend/main.py
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.exceptions import ResponseValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from app.database import Database, lifespan, get_database, get_prisma
 from prisma import Prisma
 import logging
+from typing import Dict
+from dotenv import load_dotenv
+load_dotenv()
 
 
 from app.core.middlewares import LoggingMiddleware
@@ -20,12 +24,16 @@ from app.modules.demande_abonnement import router as demande_router
 from app.modules.reference import router as reference_router
 from app.modules.clients import router as clients_router
 from app.modules.orders import router as orders_router
+from app.modules.orders import service
 #from app.modules.products import router as products_router
 from app.modules.shops import router as shops_router
 #from app.modules.messaging import router as messaging_router
 # Configuration du logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+import os
+print(os.getenv("papsproject"))
 
 app = FastAPI(
     title="API Paps",
@@ -34,7 +42,14 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-
+# CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174", "http://127.0.0.1:5174"],  # Frontend URLs
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Middleware
 app.add_middleware(LoggingMiddleware)
@@ -52,7 +67,10 @@ app.include_router(demande_router.router, prefix="/demandes", tags=["Demande Abo
 app.include_router(reference_router.router, prefix="/references", tags=["Références"])
 app.include_router(clients_router.router, prefix="/clients", tags=["Clients"])
 app.include_router(orders_router.router, prefix="/orders", tags=["Commandes"])
-app.include_router(shops_router.router, prefix="/shops", tags=["Shops"])
+app.include_router(shops_router.router, prefix="/boutiques", tags=["Boutiques"])
+
+
+
 @app.get("/")
 async def root():
     return {"message": "Bienvenue sur l'API Paps", "status": "online"}

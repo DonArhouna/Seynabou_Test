@@ -40,7 +40,7 @@ async def get_clients(prisma: Prisma):
     except Exception as e:
         raise CustomException(status_code=500, detail=f"Erreur lors de la récupération des clients : {str(e)}")
 
-
+    
 async def get_client_by_id(prisma: Prisma, client_id: str):
     try:
         client = await prisma.client.find_unique(
@@ -77,7 +77,11 @@ async def update_client(prisma: Prisma, client_id: str, data: ClientUpdate):
             where={"id": client_id},
             data=update_data
         )
-        return success_response(ClientResponse.model_validate(client, from_attributes=True), message="Client mis à jour avec succès")
+        # Fix: Ensure adresses is always a list for ClientResponse
+        client_dict = client.__dict__
+        if "adresses" not in client_dict or client_dict["adresses"] is None:
+            client_dict["adresses"] = []
+        return success_response(ClientResponse.model_validate(client_dict, from_attributes=True), message="Client mis à jour avec succès")
     except Exception as e:
         raise CustomException(status_code=500, detail=f"Erreur lors de la mise à jour du client : {str(e)}")
 

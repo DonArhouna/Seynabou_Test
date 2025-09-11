@@ -40,7 +40,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
     },
     {
       name: "Boutique",
-      path: "/boutique",
+      path: "/dashboard/boutiques",
       icon: <img src={boutique} alt="Boutique" className="w-5 h-5" />,
     },
     {
@@ -50,7 +50,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
     },
     {
       name: "Commandes",
-      path: "/commandes",
+      path: "/dashboard/commandes",
       icon: <img src={order} alt="Commandes" className="w-5 h-5" />,
     },
     {

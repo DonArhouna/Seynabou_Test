@@ -191,6 +191,60 @@ async def get_order_by_id(db: Prisma, order_id: str) -> OrderResponse | None:
         raise CustomException(status_code=500, detail=f"Erreur lors de la récupération de la commande: {str(e)}")
 
 
+async def get_orders_list(db: Prisma, skip: int = 0, limit: int = 100) -> List[OrderResponse]:
+    """
+    Récupère la liste de toutes les commandes avec pagination.
+    """
+    try:
+        orders = await db.commande.find_many(
+            skip=skip,
+            take=limit,
+            include={
+                "lignes": {
+                    "include": {
+                        "produit": True
+                    }
+                },
+                "client": True,
+                "boutique": True,
+                "livraison": {
+                    "include": {
+                        "livreur": {
+                            "include": {
+                                "user": True
+                            }
+                        }
+                    }
+                }
+            },
+            order={"dateCreation": "desc"}
+        )
+
+        # Build response dicts with livreur
+        order_responses = []
+        for order in orders:
+            order_dict = {
+                "id": order.id,
+                "client_id": order.clientId,
+                "boutique_id": order.boutiqueId,
+                "statut": order.statut,
+                "total": order.total,
+                "date_creation": order.dateCreation,
+                "commentaire": order.commentaire,
+                "lignes": order.lignes,
+                "client": order.client,
+                "livreur": {
+                    "nom": order.livraison.livreur.user.nom
+                } if order.livraison and order.livraison.livreur else None
+            }
+            order_responses.append(OrderResponse.model_validate(order_dict, from_attributes=True))
+
+        return order_responses
+
+    except Exception as e:
+        raise CustomException(status_code=500, detail=f"Erreur lors de la récupération des commandes: {str(e)}")
+
+
 async def get_orders_by_client(db: Prisma, client_id: str, skip: int = 0, limit: int = 100) -> List[OrderResponse]:
     """
     Récupère l'historique des commandes d'un client.
@@ -265,3 +319,52 @@ async def cancel_order(db: Prisma, order_id: str) -> OrderResponse:
         if isinstance(e, CustomException):
             raise
         raise CustomException(status_code=500, detail=f"Erreur lors de l'annulation de la commande: {str(e)}")
+
+
+async def get_orders_stats(db: Prisma) -> Dict[str, int]:
+    """
+    Récupère les statistiques des commandes.
+    """
+    try:
+        print("DEBUG: Starting get_orders_stats")
+
+        # Commandes en attente
+        en_attente = await db.commande.count(where={"statut": StatutCommande.A_PREPARER.value})
+        print(f"DEBUG: en_attente = {en_attente}")
+
+        # Commandes en livraison
+        en_livraison = await db.commande.count(where={"statut": StatutCommande.EN_COURS.value})
+        print(f"DEBUG: en_livraison = {en_livraison}")
+
+        # Commandes livrées
+        livrees = await db.commande.count(where={"statut": StatutCommande.LIVREE.value})
+        print(f"DEBUG: livrees = {livrees}")
+
+        # Commandes annulées
+        annulees = await db.commande.count(where={"statut": StatutCommande.ANNULEE.value})
+        print(f"DEBUG: annulees = {annulees}")
+
+        # Total commandes
+        total_commandes = en_attente + en_livraison + livrees + annulees
+        print(f"DEBUG: total_commandes = {total_commandes}")
+
+        # Revenus totaux (simplifié pour l'instant)
+        all_orders = await db.commande.find_many()
+        total_revenue = sum(order.total for order in all_orders)
+        print(f"DEBUG: total_revenue = {total_revenue}")
+
+        result = {
+            "commandes_du_jour": 0,  # Temporairement à 0
+            "commandes_en_attente": en_attente,
+            "commandes_en_livraison": en_livraison,
+            "livrees": livrees,
+            "commandes_annulees": annulees,
+            "revenus_du_mois": int(total_revenue),  # Conversion en int pour compatibilité
+        }
+        print(f"DEBUG: Returning result = {result}")
+
+        return result
+
+    except Exception as e:
+        print(f"DEBUG: Exception in get_orders_stats: {e}")
+        raise CustomException(status_code=500, detail=f"Erreur lors de la récupération des statistiques: {str(e)}")
