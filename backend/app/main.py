@@ -24,6 +24,8 @@ from app.modules.demande_abonnement import router as demande_router
 from app.modules.reference import router as reference_router
 from app.modules.clients import router as clients_router
 from app.modules.orders import router as orders_router
+from app.modules.categories import router as categories_router
+from app.modules.products import router as products_router
 from app.modules.orders import service
 #from app.modules.products import router as products_router
 from app.modules.shops import router as shops_router
@@ -68,6 +70,9 @@ app.include_router(reference_router.router, prefix="/references", tags=["Référ
 app.include_router(clients_router.router, prefix="/clients", tags=["Clients"])
 app.include_router(orders_router.router, prefix="/orders", tags=["Commandes"])
 app.include_router(shops_router.router, prefix="/boutiques", tags=["Boutiques"])
+app.include_router(categories_router.router, prefix="/categories", tags=["Catégories"]) 
+app.include_router(products_router.router, prefix="/products", tags=["Products"])
+
 
 
 
