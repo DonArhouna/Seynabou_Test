@@ -1,0 +1,557 @@
+// prisma/schema.prisma
+// generator client {
+//   provider = "prisma-client-js"
+// }
+
+generator client {
+  provider = "prisma-client-py"
+  enable_experimental_decimal = true
+}
+
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
+}
+
+// --- ENUMS DOIVENT ÊTRE DÉCLARÉS EN PREMIER ---
+enum StatutCommande {
+  A_PREPARER
+  EN_COURS
+  LIVREE
+  ANNULEE
+}
+
+enum StatutFacture {
+  EN_ATTENTE
+  PAYEE
+  ANNULEE
+}
+
+enum StatutPaiement {
+  EN_ATTENTE
+  RECU
+  REFUSE
+}
+
+enum StatutDemande {
+  EN_ATTENTE
+  APPROUVEE
+  REJETEE
+  COMPLETEE
+}
+
+enum StatutAbonnement {
+  ACTIF
+  EN_ATTENTE_PAIEMENT
+  SUSPENDU
+  EXPIRE
+}
+
+enum CanauxVente {
+  WHATSAPP
+  INSTAGRAM
+  FACEBOOK
+  MARKETPLACE
+  BOUTIQUE_PHYSIQUE
+  AUTRES
+}
+
+// --- MODÈLE AUTH & CORE (Architecte) ---
+model Utilisateur {
+  id           String    @id @default(cuid())
+  nom          String
+  email        String    @unique
+  motDePasse   String    @map("mot_de_passe")
+  telephone    String
+  dernierAcces DateTime? @map("dernier_acces")
+  actif        Boolean   @default(true)
+  roleId       String    @map("role_id")
+  boutiqueId   String?   @map("boutique_id")
+  dateCreation DateTime  @default(now()) @map("date_creation")
+
+  // Relations
+  role               Role                @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  boutique           Boutique?           @relation(fields: [boutiqueId], references: [id], onDelete: SetNull)
+  logsConnexion      LogConnexion[]
+  logsAction         LogAction[]
+  messagesEnvoyes    Message[]
+  demandesAbonnement DemandeAbonnement[]
+  livreur            Livreur?
+
+  @@map("utilisateurs")
+}
+
+model Role {
+  id          String  @id @default(cuid())
+  nom         String
+  description String?
+
+  utilisateurs Utilisateur[]
+
+  @@map("roles")
+}
+
+model Boutique {
+  id                String   @id @default(cuid())
+  nom               String
+  adresse           String
+  email             String
+  telephone         String
+  logo              String?
+  dateCreation      DateTime @default(now()) @map("date_creation")
+  secteurActiviteId String   @map("secteur_activite_id")
+  abonnementId      String?  @unique @map("abonnement_id")
+
+  // Relations
+  parametres         Parametres?
+  utilisateurs       Utilisateur[]
+  logsConnexion      LogConnexion[]
+  logsAction         LogAction[]
+  produits           Produit[]
+  commandes          Commande[]
+  factures           Facture[]
+  secteurActivite    SecteurActivite     @relation(fields: [secteurActiviteId], references: [id], onDelete: Restrict)
+  abonnement         Abonnement?
+  demandesAbonnement DemandeAbonnement[]
+
+  @@map("boutiques")
+}
+
+model Parametres {
+  id                   String  @id @default(cuid())
+  notificationsActives Boolean @default(true) @map("notifications_actives")
+  langue               String  @default("fr")
+  timezone             String  @default("UTC")
+  boutiqueId           String  @unique @map("boutique_id")
+
+  boutique Boutique @relation(fields: [boutiqueId], references: [id], onDelete: Cascade)
+
+  @@map("parametres")
+}
+
+model LogConnexion {
+  id            String   @id @default(cuid())
+  date          DateTime @default(now())
+  adresseIP     String   @map("adresse_ip")
+  reussi        Boolean
+  boutiqueId    String   @map("boutique_id")
+  utilisateurId String?  @map("utilisateur_id")
+
+  boutique    Boutique     @relation(fields: [boutiqueId], references: [id], onDelete: Cascade)
+  utilisateur Utilisateur? @relation(fields: [utilisateurId], references: [id], onDelete: SetNull)
+
+  @@map("logs_connexion")
+}
+
+model LogAction {
+  id            String   @id @default(cuid())
+  date          DateTime @default(now())
+  action        String
+  details       String?
+  boutiqueId    String   @map("boutique_id")
+  utilisateurId String?  @map("utilisateur_id")
+
+  boutique    Boutique     @relation(fields: [boutiqueId], references: [id], onDelete: Cascade)
+  utilisateur Utilisateur? @relation(fields: [utilisateurId], references: [id], onDelete: SetNull)
+
+  @@map("logs_action")
+}
+
+// --- MODULE PRODUITS & CATALOGUE (DEV1) ---
+model Produit {
+  id           String   @id @default(cuid())
+  nom          String
+  description  String?
+  prixUnitaire Decimal  @map("prix_unitaire") @db.Decimal(10, 2)
+  image        String?
+  stock        Int      @default(0)
+  seuilAlerte  Int      @default(5) @map("seuil_alerte")
+  actif        Boolean  @default(true)
+  dateCreation DateTime @default(now()) @map("date_creation")
+  categorieId  String   @map("categorie_id")
+  boutiqueId   String   @map("boutique_id")
+
+  // Relations
+  categorie       CategorieProduit  @relation(fields: [categorieId], references: [id], onDelete: Restrict)
+  boutique        Boutique          @relation(fields: [boutiqueId], references: [id], onDelete: Cascade)
+  historiqueStock HistoriqueStock[]
+  lignesCommande  LigneCommande[]
+  lignesFacture   LigneFacture[]
+
+  @@map("produits")
+}
+
+model CategorieProduit {
+  id          String  @id @default(cuid())
+  nom         String
+  description String?
+
+  produits Produit[]
+
+  @@map("categories_produit")
+}
+
+model HistoriqueStock {
+  id        String   @id @default(cuid())
+  date      DateTime @default(now())
+  variation Int
+  motif     String
+  produitId String   @map("produit_id")
+
+  produit Produit @relation(fields: [produitId], references: [id], onDelete: Cascade)
+
+  @@map("historique_stock")
+}
+
+// --- MODULE COMMANDES & WORKFLOW (DEV2) ---
+model Client {
+  id              String   @id @default(cuid())
+  nom             String
+  email           String?  @unique
+  telephone       String   @unique
+  dateInscription DateTime @default(now()) @map("date_inscription")
+  notes           String?
+
+  // Relations
+  adresses  Adresse[]
+  commandes Commande[]
+  factures  Facture[]
+
+  @@map("clients")
+}
+
+model Adresse {
+  id         String  @id @default(cuid())
+  ligne1     String
+  ligne2     String?
+  ville      String
+  codePostal String  @map("code_postal")
+  pays       String
+  type       String
+
+  clientId String @map("client_id")
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@map("adresses")
+}
+
+model Commande {
+  id           String         @id @default(cuid())
+  dateCreation DateTime       @default(now()) @map("date_creation")
+  statut       StatutCommande
+  total        Decimal        @default(0) @db.Decimal(10, 2)
+  commentaire  String?
+
+  // Clés étrangères
+  clientId   String @map("client_id")
+  boutiqueId String @map("boutique_id")
+
+  // Relations
+  client     Client               @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  boutique   Boutique             @relation(fields: [boutiqueId], references: [id], onDelete: Restrict)
+  lignes     LigneCommande[]
+  historique HistoriqueCommande[]
+  facture    Facture?
+  livraison  Livraison?
+  messages   Message[]
+
+  paiements Paiement[]
+
+  @@map("commandes")
+}
+
+model LigneCommande {
+  id           String  @id @default(cuid())
+  quantite     Int
+  prixUnitaire Decimal @map("prix_unitaire") @db.Decimal(10, 2)
+  remise       Decimal @default(0) @db.Decimal(10, 2)
+  totalLigne   Decimal @map("total_ligne") @db.Decimal(10, 2)
+
+  commandeId String @map("commande_id")
+  produitId  String @map("produit_id")
+
+  commande Commande @relation(fields: [commandeId], references: [id], onDelete: Cascade)
+  produit  Produit  @relation(fields: [produitId], references: [id], onDelete: Restrict)
+
+  @@map("lignes_commande")
+}
+
+model HistoriqueCommande {
+  id          String         @id @default(cuid())
+  date        DateTime       @default(now())
+  statut      StatutCommande
+  commentaire String?
+
+  commandeId String   @map("commande_id")
+  commande   Commande @relation(fields: [commandeId], references: [id], onDelete: Cascade)
+
+  @@map("historique_commandes")
+}
+
+model Facture {
+  id            String        @id @default(cuid())
+  dateEmission  DateTime      @default(now()) @map("date_emission")
+  dateEcheance  DateTime?     @map("date_echeance")
+  statut        StatutFacture
+  totalHT       Decimal       @default(0) @map("total_ht") @db.Decimal(10, 2)
+  totalTTC      Decimal       @default(0) @map("total_ttc") @db.Decimal(10, 2)
+  tva           Decimal       @default(0) @db.Decimal(10, 2)
+  remiseGlobale Decimal       @default(0) @map("remise_globale") @db.Decimal(10, 2)
+
+  commandeId String? @unique @map("commande_id")
+  clientId   String  @map("client_id")
+  boutiqueId String  @map("boutique_id")
+
+  commande  Commande?      @relation(fields: [commandeId], references: [id], onDelete: Cascade)
+  client    Client         @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  boutique  Boutique       @relation(fields: [boutiqueId], references: [id], onDelete: Restrict)
+  lignes    LigneFacture[]
+  paiements Paiement[]
+
+  @@map("factures")
+}
+
+model LigneFacture {
+  id           String  @id @default(cuid())
+  designation  String
+  quantite     Int
+  prixUnitaire Decimal @map("prix_unitaire") @db.Decimal(10, 2)
+  totalLigne   Decimal @map("total_ligne") @db.Decimal(10, 2)
+  tvaLigne     Decimal @default(0) @map("tva_ligne") @db.Decimal(10, 2)
+  remiseLigne  Decimal @default(0) @map("remise_ligne") @db.Decimal(10, 2)
+
+  factureId String @map("facture_id")
+  produitId String @map("produit_id")
+
+  facture Facture @relation(fields: [factureId], references: [id], onDelete: Cascade)
+  produit Produit @relation(fields: [produitId], references: [id], onDelete: Restrict)
+
+  @@map("lignes_facture")
+}
+
+model Paiement {
+  id        String         @id @default(cuid())
+  montant   Decimal        @db.Decimal(10, 2)
+  date      DateTime       @default(now())
+  mode      String
+  statut    StatutPaiement
+  reference String?        @unique
+
+  factureId  String  @map("facture_id")
+  commandeId String? @map("commande_id")
+
+  facture    Facture              @relation(fields: [factureId], references: [id], onDelete: Cascade)
+  commande   Commande?            @relation(fields: [commandeId], references: [id], onDelete: SetNull)
+  historique HistoriquePaiement[]
+
+  @@map("paiements")
+}
+
+model HistoriquePaiement {
+  id          String         @id @default(cuid())
+  date        DateTime       @default(now())
+  statut      StatutPaiement
+  commentaire String?
+
+  paiementId String   @map("paiement_id")
+  paiement   Paiement @relation(fields: [paiementId], references: [id], onDelete: Cascade)
+
+  @@map("historique_paiements")
+}
+
+// --- MODULE MESSAGING & NOTIFICATIONS (DEV3) ---
+model Message {
+  id      String   @id @default(cuid())
+  contenu String
+  type    String
+  date    DateTime @default(now())
+  canal   String
+  statut  String
+
+  utilisateurId String? @map("utilisateur_id")
+  templateId    String? @map("template_id")
+  commandeId    String? @map("commande_id")
+
+  utilisateur   Utilisateur?     @relation(fields: [utilisateurId], references: [id], onDelete: SetNull)
+  template      TemplateMessage? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  commande      Commande?        @relation(fields: [commandeId], references: [id], onDelete: Cascade)
+  notifications Notification[]
+
+  @@map("messages")
+}
+
+model Notification {
+  id      String   @id @default(cuid())
+  type    String
+  contenu String
+  date    DateTime @default(now())
+  statut  String
+
+  messageId String  @map("message_id")
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model TemplateMessage {
+  id      String @id @default(cuid())
+  nom     String
+  contenu String
+  canal   String
+
+  messages Message[]
+
+  @@map("templates_message")
+}
+
+// --- MODULE LIVRAISON ---
+model Livreur {
+  id        String @id @default(cuid())
+  telephone String
+  statut    String
+
+  userId     String      @unique @map("user_id")
+  user       Utilisateur @relation(fields: [userId], references: [id], onDelete: Cascade)
+  livraisons Livraison[]
+
+  @@map("livreurs")
+}
+
+model Livraison {
+  id            String   @id @default(cuid())
+  dateLivraison DateTime @map("date_livraison")
+  lieu          String
+  statut        String
+
+  commandeId String  @unique @map("commande_id")
+  livreurId  String? @map("livreur_id")
+
+  commande Commande         @relation(fields: [commandeId], references: [id], onDelete: Cascade)
+  livreur  Livreur?         @relation(fields: [livreurId], references: [id], onDelete: SetNull)
+  suivi    SuiviLivraison[]
+
+  @@map("livraisons")
+}
+
+model SuiviLivraison {
+  id          String   @id @default(cuid())
+  statut      String
+  date        DateTime @default(now())
+  commentaire String?
+
+  livraisonId String    @map("livraison_id")
+  livraison   Livraison @relation(fields: [livraisonId], references: [id], onDelete: Cascade)
+
+  @@map("suivi_livraisons")
+}
+
+// --- MODULE ABONNEMENT (NOUVEAU) ---
+model DemandeAbonnement {
+  id                   String        @id @default(cuid())
+  dateSoumission       DateTime      @default(now()) @map("date_soumission")
+  statut               StatutDemande @default(EN_ATTENTE) 
+  nomResponsable       String        @map("nom_responsable")
+  email                String
+  telephone            String
+  adresseResidence     String        @map("adresse_residence")
+  nomBoutique          String        @map("nom_boutique")
+  localisationBoutique String        @map("localisation_boutique")
+  descriptionActivite  String        @map("description_activite")
+  accepteCGU           Boolean       @default(false) @map("accepte_cgu")
+
+  utilisateurId     String  @map("utilisateur_id")
+  secteurActiviteId String  @map("secteur_activite_id")
+  typeAbonnementId  String  @map("type_abonnement_id")
+  boutiqueId        String? @unique @map("boutique_id")
+
+  utilisateur     Utilisateur            @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  secteurActivite SecteurActivite        @relation(fields: [secteurActiviteId], references: [id], onDelete: Restrict)
+  typeAbonnement  TypeAbonnement         @relation(fields: [typeAbonnementId], references: [id], onDelete: Restrict)
+  boutique        Boutique?              @relation(fields: [boutiqueId], references: [id], onDelete: Cascade)
+  canauxVente     CanalVente[]
+  historique      HistoriqueDemande[]
+  documents       DocumentJustificatif[]
+
+  @@map("demandes_abonnement")
+}
+
+model SecteurActivite {
+  id          String  @id @default(cuid())
+  nom         String
+  description String?
+
+  boutiques          Boutique[]
+  demandesAbonnement DemandeAbonnement[]
+
+  @@map("secteurs_activite")
+}
+
+model TypeAbonnement {
+  id                 String   @id @default(cuid())
+  nom                String
+  description        String?
+  prixMensuel        Decimal  @map("prix_mensuel") @db.Decimal(10, 2)
+  prixAnnuel         Decimal? @map("prix_annuel") @db.Decimal(10, 2)
+  limiteProduits     Int      @default(10) @map("limite_produits")
+  limiteCommandes    Int      @default(50) @map("limite_commandes")
+  supportPrioritaire Boolean  @default(false) @map("support_prioritaire")
+  actif              Boolean  @default(true)
+
+  abonnements        Abonnement[]
+  demandesAbonnement DemandeAbonnement[]
+
+  @@map("types_abonnement")
+}
+
+model Abonnement {
+  id           String           @id @default(cuid())
+  dateDebut    DateTime         @map("date_debut")
+  dateFin      DateTime         @map("date_fin")
+  statut       StatutAbonnement
+  modePaiement String           @map("mode_paiement")
+
+  boutiqueId       String @unique @map("boutique_id")
+  typeAbonnementId String @map("type_abonnement_id")
+
+  boutique       Boutique       @relation(fields: [boutiqueId], references: [id], onDelete: Cascade)
+  typeAbonnement TypeAbonnement @relation(fields: [typeAbonnementId], references: [id], onDelete: Restrict)
+
+  @@map("abonnements")
+}
+
+model CanalVente {
+  id                  String      @id @default(cuid())
+  canal               CanauxVente
+  demandeAbonnementId String      @map("demande_abonnement_id")
+
+  demandeAbonnement DemandeAbonnement @relation(fields: [demandeAbonnementId], references: [id], onDelete: Cascade)
+
+  @@map("canaux_vente")
+}
+
+model HistoriqueDemande {
+  id            String        @id @default(cuid())
+  date          DateTime      @default(now())
+  ancienStatut  StatutDemande @map("ancien_statut")
+  nouveauStatut StatutDemande @map("nouveau_statut")
+  commentaire   String?
+
+  demandeAbonnementId String            @map("demande_abonnement_id")
+  demandeAbonnement   DemandeAbonnement @relation(fields: [demandeAbonnementId], references: [id], onDelete: Cascade)
+
+  @@map("historique_demandes")
+}
+
+model DocumentJustificatif {
+  id         String   @id @default(cuid())
+  type       String
+  url        String
+  dateUpload DateTime @default(now()) @map("date_upload")
+
+  demandeAbonnementId String            @map("demande_abonnement_id")
+  demandeAbonnement   DemandeAbonnement @relation(fields: [demandeAbonnementId], references: [id], onDelete: Cascade)
+
+  @@map("documents_justificatifs")
+}
