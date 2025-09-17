@@ -4,6 +4,7 @@ import { demandesRoutes } from "./demande";
 import { commandesRoutes } from "./commande";
 import { boutiquesRoutes } from "./boutique";
 import { clientsRoutes } from "./client";
+import { produitsRoutes } from "./produit"; 
 import Dashboard from "../pages/dashboard/Dashboard";
 
 export const router = createBrowserRouter([
@@ -24,6 +25,7 @@ export const router = createBrowserRouter([
       commandesRoutes,
       boutiquesRoutes,
       clientsRoutes,
+      produitsRoutes,
     ],
   },
 ]);

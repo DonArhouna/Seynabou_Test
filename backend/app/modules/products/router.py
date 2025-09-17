@@ -1,19 +1,18 @@
 from fastapi import APIRouter, Depends, status, UploadFile, File, Form
-from prisma import Prisma
-from typing import Optional
+from typing import Optional, List
 from decimal import Decimal
-from . import service
+
+from prisma import Prisma
 from app.database import get_prisma
 from app.core.responses import ApiResponse
+from . import service
 from .schemas import ProduitResponse, ProduitCreate, ProduitUpdate
 
-router = APIRouter()
+router = APIRouter(prefix="/produits", tags=["Produits"])
 
-# ==========================
-# Créer un produit
-# ==========================
+# Créer un produit avec image
 @router.post("/create", response_model=ApiResponse[ProduitResponse], status_code=status.HTTP_201_CREATED)
-async def create_product(
+async def create_produit(
     prisma: Prisma = Depends(get_prisma),
     nom: str = Form(...),
     description: Optional[str] = Form(None),
@@ -25,7 +24,7 @@ async def create_product(
     boutique_id: str = Form(...),
     image_file: Optional[UploadFile] = File(None)
 ):
-    data = ProduitCreate(
+    produit_data = ProduitCreate(
         nom=nom,
         description=description,
         prix_unitaire=Decimal(prix_unitaire),
@@ -36,34 +35,54 @@ async def create_product(
         boutique_id=boutique_id,
         image=None
     )
+    return await service.create_product_with_image(prisma, produit_data, image_file)
 
-    image_bytes = await image_file.read() if image_file else None
-    return await service.create_product_with_image(prisma, data, image_bytes)
+# Lister tous les produits
+@router.get("/", response_model=ApiResponse[List[ProduitResponse]])
+async def list_produits(skip: int = 0, limit: int = 100, prisma: Prisma = Depends(get_prisma)):
+    return await service.get_all_products(prisma, skip, limit)
 
+# Récupérer un produit par ID
+@router.get("/{produit_id}", response_model=ApiResponse[ProduitResponse])
+async def get_produit(produit_id: str, prisma: Prisma = Depends(get_prisma)):
+    return await service.get_product_by_id(prisma, produit_id)
 
-# ==========================
-# Récupérer tous les produits
-# ==========================
-@router.get("/", response_model=ApiResponse[list[ProduitResponse]])
-async def list_products(prisma: Prisma = Depends(get_prisma)):
-    return await service.get_all_products(prisma)
-
-
-# ==========================
-# Mettre à jour un produit
-# ==========================
-@router.put("/{product_id}", response_model=ApiResponse[ProduitResponse])
-async def update_product(
-    product_id: str,
-    data: ProduitUpdate,
-    prisma: Prisma = Depends(get_prisma)
+# Mettre à jour un produit avec image
+@router.put("/{produit_id}", response_model=ApiResponse[ProduitResponse])
+async def update_produit(
+    produit_id: str,
+    prisma: Prisma = Depends(get_prisma),
+    nom: Optional[str] = Form(None),
+    description: Optional[str] = Form(None),
+    prix_unitaire: Optional[float] = Form(None),
+    stock: Optional[int] = Form(None),
+    seuil_alerte: Optional[int] = Form(None),
+    actif: Optional[bool] = Form(None),
+    categorie_id: Optional[str] = Form(None),
+    boutique_id: Optional[str] = Form(None),
+    image_file: Optional[UploadFile] = File(None)
 ):
-    return await service.update_product(prisma, product_id, data)
+    update_data = ProduitUpdate()
+    if nom is not None:
+        update_data.nom = nom
+    if description is not None:
+        update_data.description = description
+    if prix_unitaire is not None:
+        update_data.prix_unitaire = Decimal(prix_unitaire)
+    if stock is not None:
+        update_data.stock = stock
+    if seuil_alerte is not None:
+        update_data.seuil_alerte = seuil_alerte
+    if actif is not None:
+        update_data.actif = actif
+    if categorie_id is not None:
+        update_data.categorie_id = categorie_id
+    if boutique_id is not None:
+        update_data.boutique_id = boutique_id
 
+    return await service.update_product(prisma, produit_id, update_data, image_file)
 
-# ==========================
 # Supprimer un produit
-# ==========================
-@router.delete("/{product_id}", response_model=ApiResponse[None])
-async def delete_product(product_id: str, prisma: Prisma = Depends(get_prisma)):
-    return await service.delete_product(prisma, product_id)
+@router.delete("/{produit_id}", response_model=ApiResponse[str])
+async def delete_produit(produit_id: str, prisma: Prisma = Depends(get_prisma)):
+    return await service.delete_product(prisma, produit_id)

@@ -19,3 +19,5 @@ export interface BoutiqueStats {
   boutiques_ce_mois: number;
   total_revenus: number;
 }
+
+

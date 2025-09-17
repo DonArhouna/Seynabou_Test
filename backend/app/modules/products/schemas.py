@@ -1,38 +1,33 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
+from typing import Optional
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional
 
-# ==========================
-# Base pour création / update
-# ==========================
 class ProduitBase(BaseModel):
     nom: str
     description: Optional[str] = None
     prix_unitaire: Decimal
-    stock: int
-    seuil_alerte: int
+    image: Optional[str] = None
+    stock: int = 0
+    seuil_alerte: int = 5
     actif: bool = True
     categorie_id: str
     boutique_id: str
 
 class ProduitCreate(ProduitBase):
-    image: Optional[str] = None
+    pass
 
 class ProduitUpdate(BaseModel):
-    nom: Optional[str]
-    description: Optional[str]
-    prix_unitaire: Optional[Decimal]
-    stock: Optional[int]
-    seuil_alerte: Optional[int]
-    actif: Optional[bool]
-    categorie_id: Optional[str]
-    boutique_id: Optional[str]
-    image: Optional[str]
+    nom: Optional[str] = None
+    description: Optional[str] = None
+    prix_unitaire: Optional[Decimal] = None
+    image: Optional[str] = None
+    stock: Optional[int] = None
+    seuil_alerte: Optional[int] = None
+    actif: Optional[bool] = None
+    categorie_id: Optional[str] = None
+    boutique_id: Optional[str] = None
 
-# ==========================
-# Response
-# ==========================
 class ProduitResponse(BaseModel):
     id: str
     nom: str
@@ -42,9 +37,6 @@ class ProduitResponse(BaseModel):
     stock: int
     seuil_alerte: int
     actif: bool
-    date_creation: datetime
-    categorie_id: str
-    boutique_id: str
-
-    class Config:
-        from_attributes = True
+    date_creation: Optional[datetime]
+    categorie_id: Optional[str]
+    boutique_id: Optional[str]
